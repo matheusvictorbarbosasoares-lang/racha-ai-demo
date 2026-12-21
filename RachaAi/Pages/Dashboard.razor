@@ -11,24 +11,25 @@
 <section class="demo-intro" aria-labelledby="titulo">
     <p class="demo-eyebrow">Divisão de despesas</p>
     <h1 id="titulo">Dashboard financeiro</h1>
-    <p>Explore os grupos de despesas ou crie um grupo para testar um envio.</p>
-    <p class="sample-note"><strong>Dados de demonstração.</strong> Os totais são exemplos. Os envios são simulados e ficam apenas neste navegador.</p>
+    <p>Crie grupos para acompanhar valores a pagar, a receber ou só organizar uma atividade.</p>
+    <p class="sample-note"><strong>Dados de demonstração.</strong> Os pagamentos e recebimentos são simulados e ficam apenas neste navegador.</p>
 </section>
 
 <section aria-labelledby="resumo">
-    <h2 class="visually-hidden" id="resumo">Resumo financeiro de exemplo</h2>
+    <h2 class="visually-hidden" id="resumo">Resumo financeiro</h2>
+    <p class="summary-note">Valores pendentes em todos os grupos</p>
     <dl class="demo-summary">
         <div class="summary-card summary-positive">
             <dt>Total a receber</dt>
-            <dd>R$ 500,00</dd>
+            <dd>@Reais.Formatar(TotalReceber)</dd>
         </div>
         <div class="summary-card summary-negative">
             <dt>Total a pagar</dt>
-            <dd>R$ 250,00</dd>
+            <dd>@Reais.Formatar(TotalPagar)</dd>
         </div>
-        <div class="summary-card summary-net">
+        <div class="summary-card @ClasseSaldo">
             <dt>Saldo geral</dt>
-            <dd>R$ 250,00</dd>
+            <dd>@Reais.Formatar(SaldoGeral)<span class="summary-status">@SituacaoSaldo</span></dd>
         </div>
     </dl>
 </section>
@@ -37,7 +38,7 @@
     <div class="groups-heading">
         <div>
             <h2 id="grupos-ativos">Grupos ativos</h2>
-            <p>Experimente buscar <strong>Viagem</strong> ou abra um grupo para simular um envio.</p>
+            <p>Experimente buscar <strong>Viagem</strong> ou abra um grupo para ver os detalhes.</p>
         </div>
         <div class="groups-actions">
             <p class="results-count" role="status">@Resultados.Count @(Resultados.Count == 1 ? "grupo" : "grupos")</p>
@@ -53,12 +54,25 @@
         {
             <section class="demo-form-panel" aria-labelledby="novo-titulo">
                 <h3 id="novo-titulo">Criar grupo</h3>
-                <p>Use um nome fictício. Você pode testar os envios logo depois de criar.</p>
+                <p>Use um nome fictício, como Futebol para um grupo sem valor.</p>
                 <form novalidate @onsubmit="CriarGrupo" @onsubmit:preventDefault>
                     <label for="nome-novo">Nome do grupo</label>
                     <input id="nome-novo" @ref="campoForm" type="text" maxlength="48" autocomplete="off"
-                           aria-invalid="@(Erro is not null ? "true" : "false")" aria-describedby="@(Erro is null ? null : "erro-form")"
+                           aria-invalid="@(Erro is not null && !ErroInicial ? "true" : "false")" aria-describedby="@(Erro is not null && !ErroInicial ? "erro-form" : null)"
                            @bind="NomeNovo" @bind:event="oninput" />
+                    <label for="tipo-novo">Tipo de grupo</label>
+                    <select id="tipo-novo" @bind="TipoNovo" @bind:after="MudarTipo">
+                        <option value="@TipoGrupo.SemValor">Sem valor</option>
+                        <option value="@TipoGrupo.APagar">A pagar</option>
+                        <option value="@TipoGrupo.AReceber">A receber</option>
+                    </select>
+                    @if (TipoNovo != TipoGrupo.SemValor)
+                    {
+                        <label for="valor-inicial">Valor inicial em reais</label>
+                        <input id="valor-inicial" @ref="campoInicial" type="text" inputmode="decimal" maxlength="14" autocomplete="off"
+                               placeholder="Ex.: 50,00" aria-invalid="@(ErroInicial ? "true" : "false")"
+                               aria-describedby="@(ErroInicial ? "erro-form" : null)" @bind="ValorInicial" @bind:event="oninput" />
+                    }
                     @if (Erro is not null)
                     {
                         <p id="erro-form" class="form-error" role="alert">@Erro</p>
@@ -73,49 +87,60 @@
         else if (Selecionado is not null)
         {
             <section class="demo-form-panel" aria-labelledby="envio-titulo">
-                <h3 id="envio-titulo">Envio para @Selecionado.Nome</h3>
-                <p id="ajuda-valor">Simulação: nenhum dinheiro é movimentado. Exemplo de valor: 25,50.</p>
-                <form novalidate @onsubmit="SimularEnvio" @onsubmit:preventDefault>
-                    <label for="valor-envio">Valor em reais</label>
-                    <input id="valor-envio" @ref="campoForm" type="text" inputmode="decimal" maxlength="14" autocomplete="off"
-                           aria-invalid="@(Erro is not null ? "true" : "false")"
-                           aria-describedby="@(Erro is null ? "ajuda-valor" : "ajuda-valor erro-form")"
-                           @bind="ValorEnvio" @bind:event="oninput" />
-                    @if (Erro is not null)
-                    {
-                        <p id="erro-form" class="form-error" role="alert">@Erro</p>
-                    }
-                    <div class="form-actions">
-                        <button type="submit" class="demo-action demo-primary">Simular envio</button>
-                        <button type="button" class="demo-action demo-secondary" @onclick="Fechar">Fechar</button>
-                    </div>
-                </form>
-                <div class="transaction-history">
-                    <h4>Envios simulados</h4>
-                    <p>Total no grupo: <strong>@Reais.Formatar(Selecionado.TotalEnviado)</strong></p>
-                    @if (Selecionado.TemMeta)
-                    {
-                        <p>Meta simulada: <strong>@Reais.Formatar(Selecionado.Meta)</strong></p>
-                        @if (Selecionado.MetaAtingida)
+                <h3 id="envio-titulo" tabindex="-1" @ref="tituloDetalhe">@(Selecionado.TemMeta ? (Selecionado.APagar ? "Envio para " : "Recebimento de ") : "Grupo ")@Selecionado.Nome</h3>
+                @if (Selecionado.TemMeta)
+                {
+                    <p id="ajuda-valor">Simulação: nenhum dinheiro é movimentado. Exemplo de valor: 25,50.</p>
+                    <form novalidate @onsubmit="SimularEnvio" @onsubmit:preventDefault>
+                        <label for="valor-envio">Valor em reais</label>
+                        <input id="valor-envio" @ref="campoForm" type="text" inputmode="decimal" maxlength="14" autocomplete="off"
+                               aria-invalid="@(Erro is not null ? "true" : "false")"
+                               aria-describedby="@(Erro is null ? "ajuda-valor" : "ajuda-valor erro-form")"
+                               @bind="ValorEnvio" @bind:event="oninput" />
+                        @if (Erro is not null)
                         {
-                            <p><strong>Valor arrecadado.</strong> @(Selecionado.Excedente > 0 ? $"Acima da meta: {Reais.Formatar(Selecionado.Excedente)}." : "Meta atingida.")</p>
+                            <p id="erro-form" class="form-error" role="alert">@Erro</p>
                         }
-                        else
+                        <div class="form-actions">
+                            <button type="submit" class="demo-action demo-primary">@(Selecionado.APagar ? "Simular envio" : "Simular recebimento")</button>
+                            <button type="button" class="demo-action demo-secondary" @onclick="Fechar">Fechar</button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <p>Grupo sem valor. Ele não entra nos totais do painel.</p>
+                    <button type="button" class="demo-action demo-secondary" @onclick="Fechar">Fechar</button>
+                }
+                @if (Selecionado.TemMeta || Selecionado.Envios.Count > 0)
+                {
+                    <div class="transaction-history">
+                        <h4>@(Selecionado.TemMeta ? (Selecionado.APagar ? "Envios simulados" : "Recebimentos simulados") : "Histórico de simulações anteriores")</h4>
+                        <p>Total registrado: <strong>@Reais.Formatar(Selecionado.TotalEnviado)</strong></p>
+                        @if (Selecionado.TemMeta)
                         {
-                            <p>Falta pagar: <strong>@Reais.Formatar(Selecionado.FaltaPagar)</strong></p>
-                        }
-                    }
-                    @if (Selecionado.Envios.Count > 0)
-                    {
-                        <h5>Últimos envios</h5>
-                        <ul>
-                            @foreach (var envio in Selecionado.Envios.OrderByDescending(x => x.RealizadoEm).Take(5))
+                            <p>Valor inicial: <strong>@Reais.Formatar(Selecionado.Meta)</strong></p>
+                            @if (Selecionado.MetaAtingida)
                             {
-                                <li>@Reais.Formatar(envio.Valor) <span>· @envio.RealizadoEm.ToLocalTime().ToString("dd/MM, HH:mm", Cultura)</span></li>
+                                <p><strong>@(Selecionado.APagar ? "Valor arrecadado." : "Valor recebido.")</strong> @(Selecionado.Excedente > 0 ? $"Acima da meta: {Reais.Formatar(Selecionado.Excedente)}." : "Meta atingida.")</p>
                             }
-                        </ul>
-                    }
-                </div>
+                            else
+                            {
+                                <p>@(Selecionado.APagar ? "Falta pagar:" : "Falta receber:") <strong>@Reais.Formatar(Selecionado.Pendente)</strong></p>
+                            }
+                        }
+                        @if (Selecionado.Envios.Count > 0)
+                        {
+                            <h5>Últimos registros</h5>
+                            <ul>
+                                @foreach (var envio in Selecionado.Envios.OrderByDescending(x => x.RealizadoEm).Take(5))
+                                {
+                                    <li>@Reais.Formatar(envio.Valor) <span>· @envio.RealizadoEm.ToLocalTime().ToString("dd/MM, HH:mm", Cultura)</span></li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                }
             </section>
         }
     </div>
@@ -167,17 +192,30 @@
     ];
     private string Busca = "";
     private string NomeNovo = "";
+    private TipoGrupo TipoNovo;
+    private string ValorInicial = "";
     private string ValorEnvio = "";
+    private bool ErroInicial;
+    private const string ValorInvalido = "Digite um valor entre R$ 0,01 e R$ 1.000.000,00, como 25,50.";
     private string? Erro;
     private string? Aviso;
     private bool ModoNovo;
     private bool Pronto;
     private bool ArmazenamentoIndisponivel;
     private bool FocarCampo;
+    private bool FocarInicial;
+    private bool FocarDetalhe;
     private bool FocarNovo;
     private ElementReference campoForm;
+    private ElementReference campoInicial;
+    private ElementReference tituloDetalhe;
     private ElementReference botaoNovo;
     private Grupo? Selecionado;
+    private decimal TotalReceber => Grupos.Where(g => g.AReceber).Sum(g => g.Pendente);
+    private decimal TotalPagar => Grupos.Where(g => g.APagar).Sum(g => g.Pendente);
+    private decimal SaldoGeral => TotalReceber - TotalPagar;
+    private string ClasseSaldo => SaldoGeral < 0 ? "summary-negative" : SaldoGeral > 0 ? "summary-positive" : "summary-net";
+    private string SituacaoSaldo => SaldoGeral < 0 ? "Déficit" : SaldoGeral > 0 ? "Superávit" : "Equilíbrio";
     private List<Grupo> Resultados
     {
         get
@@ -218,6 +256,16 @@
             FocarCampo = false;
             await campoForm.FocusAsync();
         }
+        if (FocarInicial)
+        {
+            FocarInicial = false;
+            await campoInicial.FocusAsync();
+        }
+        if (FocarDetalhe)
+        {
+            FocarDetalhe = false;
+            await tituloDetalhe.FocusAsync();
+        }
         if (FocarNovo)
         {
             FocarNovo = false;
@@ -242,9 +290,18 @@
     {
         ModoNovo = true;
         Selecionado = null;
-        NomeNovo = "";
+        NomeNovo = ValorInicial = "";
+        TipoNovo = TipoGrupo.SemValor;
+        ErroInicial = false;
         Erro = Aviso = null;
         FocarCampo = true;
+    }
+
+    private void MudarTipo()
+    {
+        if (ErroInicial)
+            Erro = null;
+        ErroInicial = false;
     }
 
     private void AbrirEnvio(Grupo grupo)
@@ -253,7 +310,8 @@
         Selecionado = grupo;
         ValorEnvio = "";
         Erro = Aviso = null;
-        FocarCampo = true;
+        FocarCampo = grupo.TemMeta;
+        FocarDetalhe = !grupo.TemMeta;
     }
 
     private void Fechar()
@@ -267,6 +325,7 @@
     private async Task CriarGrupo()
     {
         var nome = NomeNovo.Trim();
+        ErroInicial = false;
         if (nome.Length is < 2 or > 48)
         {
             Erro = "Use um nome de 2 a 48 caracteres.";
@@ -280,7 +339,20 @@
             return;
         }
 
-        var grupo = new Grupo { Nome = nome, Categoria = "Personalizado" };
+        decimal valor = 0m;
+        if (TipoNovo != TipoGrupo.SemValor && !TentarLerMontante(ValorInicial, out valor))
+        {
+            ErroInicial = true;
+            Erro = ValorInvalido;
+            FocarInicial = true;
+            return;
+        }
+        var grupo = new Grupo
+        {
+            Nome = nome,
+            Categoria = "Personalizado",
+            Valor = TipoNovo == TipoGrupo.APagar ? -valor : valor
+        };
         Grupos.Insert(0, grupo);
         Busca = "";
         AbrirEnvio(grupo);
@@ -290,24 +362,28 @@
 
     private async Task SimularEnvio()
     {
-        if (Selecionado is null) return;
-        var texto = ValorEnvio.Trim();
-        if (!TentarLerValor(texto, out var valor) || valor <= 0 || valor > 1_000_000m)
+        if (Selecionado is null || !Selecionado.TemMeta) return;
+        if (!TentarLerMontante(ValorEnvio, out var valor))
         {
             Aviso = null;
-            Erro = "Digite um valor entre R$ 0,01 e R$ 1.000.000,00, como 25,50.";
+            Erro = ValorInvalido;
             FocarCampo = true;
             return;
         }
         Selecionado.Envios.Add(new(valor, DateTimeOffset.Now));
         Erro = null;
-        Aviso = $"Envio simulado de {Reais.Formatar(valor)} para {Selecionado.Nome} registrado.";
+        Aviso = Selecionado.APagar
+            ? $"Envio simulado de {Reais.Formatar(valor)} para {Selecionado.Nome} registrado."
+            : $"Recebimento simulado de {Reais.Formatar(valor)} de {Selecionado.Nome} registrado.";
         if (Selecionado.MetaAtingida)
             Aviso += " A meta do grupo foi atingida.";
         ValorEnvio = "";
         await Salvar();
         FocarCampo = true;
     }
+
+    private static bool TentarLerMontante(string texto, out decimal valor) =>
+        TentarLerValor(texto.Trim(), out valor) && valor > 0 && valor <= 1_000_000m;
 
     private static bool TentarLerValor(string texto, out decimal valor)
     {

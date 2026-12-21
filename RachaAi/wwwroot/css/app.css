@@ -92,3 +92,11 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
 .group-name { display: block; font-size: 1rem; font-weight: 760; overflow-wrap: anywhere; margin: 0 0 .3rem; }
 .group-arrow { color: var(--accent); font-size: 1.45rem; font-weight: 700; }
 @media (max-width: 23rem) { .group-card { grid-template-columns: minmax(0, 1fr) auto; } .group-card .group-value { grid-column: 1 / 2; grid-row: 2; } .group-card .group-arrow { grid-column: 2; grid-row: 1 / 3; } }
+
+/* Totais pendentes e tipos de grupo */
+.summary-note { color: var(--muted); font-size: .88rem; font-weight: 650; margin: 0 0 .4rem; }
+.summary-status { display: block; color: var(--indicator); font-size: .8rem; line-height: 1.2; margin-top: .1rem; }
+.demo-form-panel select { display: block; width: min(100%, 25rem); min-height: 2.75rem; padding: .4rem .65rem; border: 1px solid #8296a2; border-radius: .5rem; color: var(--ink); background: var(--paper); }
+.group-direction { font-weight: 750; }
+.group-receivable strong { color: #2a5594; }
+@media (max-width: 28rem) { .summary-card dd { text-align: end; } }

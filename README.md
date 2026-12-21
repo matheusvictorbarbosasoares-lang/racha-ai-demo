@@ -7,8 +7,8 @@
 ## Como testar
 
 1. Abra a demo e digite **Viagem** na busca para encontrar o grupo de exemplo.
-2. Use **+ Novo grupo** para criar o seu grupo.
-3. Abra **Viagem** e simule **R$ 325,00**. A meta é de R$ 300,00: o cartão passa de vermelho para verde e indica que o valor foi arrecadado. Abaixo da meta, o cartão mostra quanto ainda falta.
+2. Em **+ Novo grupo**, escolha **A pagar**, **A receber** ou **Sem valor**. Nos dois primeiros, informe o valor inicial. Um grupo casual como Futebol não entra nos totais.
+3. Abra **Viagem** e simule **R$ 325,00**. A meta é de R$ 300,00: o cartão passa de vermelho para verde e indica que o valor foi arrecadado. Abaixo da meta, o cartão mostra quanto ainda falta. Repare que o **Total a pagar** cai R$ 300,00; o excedente não abate outras contas.
 
 Não precisa de login, instalação nem terminal. Nenhum dinheiro é enviado.
 
@@ -18,10 +18,10 @@ Não precisa de login, instalação nem terminal. Nenhum dinheiro é enviado.
 | --- | --- | --- |
 | Painel | Resumo financeiro e cartões de grupos | Hierarquia mais clara e layout adaptado a telas pequenas |
 | Busca | Filtro pelo nome do grupo | Aceita variações de acento e maiúsculas, conta os resultados e avisa quando não encontra nada |
-| Valores | Totais fixos e saldo indicado por cores | Mesmos dados fictícios, com aviso e rótulos **A pagar** e **A receber** |
-| Botão de adicionar | Elemento visual sem ação | Cria grupos com nome diretamente no painel |
+| Valores | Totais fixos e saldo indicado por cores | Os totais a pagar e a receber somam apenas o que está pendente em todos os grupos. O saldo é a diferença entre eles |
+| Botão de adicionar | Elemento visual sem ação | Cria grupos a pagar, a receber ou sem valor |
 | Lançamentos simulados | Não disponíveis | Cada grupo registra valores em reais e exibe o total simulado |
-| Meta de arrecadação | Saldo a pagar estático | O cartão mostra quanto falta e fica verde ao atingir a meta |
+| Liquidação | Saldo do grupo estático | O cartão mostra quanto falta pagar ou receber. Ao atingir o valor, fica verde |
 
 ## Implementação Blazor
 
@@ -43,4 +43,4 @@ Abra no navegador o endereço que aparecer em `Now listening on`.
 
 ---
 
-A demo começa com dados fictícios. Os totais do painel são ilustrativos e não são recalculados com os valores lançados. Grupos criados e lançamentos ficam no navegador; não há backend, login nem pagamentos reais. A revisão visual e técnica teve auxílio de IA e foi feita em uma cópia separada, sem alterar o repositório original.
+A demo começa com dados fictícios. Os totais do painel se atualizam conforme os lançamentos simulados; a busca não altera esses totais. Grupos criados e lançamentos ficam no navegador; não há backend, login nem pagamentos reais. A revisão visual e técnica teve auxílio de IA e foi feita em uma cópia separada, sem alterar o repositório original.

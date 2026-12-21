@@ -15,20 +15,32 @@ public class Grupo
     public decimal TotalEnviado => Envios.Sum(envio => envio.Valor);
 
     [JsonIgnore]
-    public bool TemMeta => Valor < 0;
+    public bool APagar => Valor < 0;
 
     [JsonIgnore]
-    public decimal Meta => TemMeta ? Math.Abs(Valor) : 0m;
+    public bool AReceber => Valor > 0;
 
     [JsonIgnore]
-    public decimal FaltaPagar => TemMeta ? Math.Max(Meta - TotalEnviado, 0m) : 0m;
+    public bool TemMeta => APagar || AReceber;
 
     [JsonIgnore]
-    public bool MetaAtingida => TemMeta && FaltaPagar == 0m;
+    public decimal Meta => Math.Abs(Valor);
+
+    [JsonIgnore]
+    public decimal Pendente => TemMeta ? Math.Max(Meta - TotalEnviado, 0m) : 0m;
+
+    [JsonIgnore]
+    public bool MetaAtingida => TemMeta && Pendente == 0m;
 
     [JsonIgnore]
     public decimal Excedente => TemMeta ? Math.Max(TotalEnviado - Meta, 0m) : 0m;
+
+    [JsonIgnore]
+    public TipoGrupo Tipo => APagar ? TipoGrupo.APagar : AReceber ? TipoGrupo.AReceber : TipoGrupo.SemValor;
+
 }
+
+public enum TipoGrupo { SemValor, APagar, AReceber }
 
 public record EnvioSimulado(decimal Valor, DateTimeOffset RealizadoEm);
 
@@ -42,5 +54,6 @@ public static class Reais
         NumberGroupSizes = [3]
     };
 
-    public static string Formatar(decimal valor) => "R$\u00A0" + valor.ToString("#,##0.00", Formato);
+    public static string Formatar(decimal valor) =>
+        (valor < 0 ? "-" : "") + "R$\u00A0" + Math.Abs(valor).ToString("#,##0.00", Formato);
 }

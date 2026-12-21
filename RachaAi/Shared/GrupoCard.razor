@@ -6,24 +6,25 @@
         <strong class="group-name">@Grupo.Nome</strong>
         <span class="group-category">@Grupo.Categoria</span>
     </span>
-    <span id="@($"situacao-{Grupo.Id}")" class="@(Grupo.TemMeta && !Grupo.MetaAtingida ? "group-value group-negative" : "group-value group-positive")">
+    <span id="@($"situacao-{Grupo.Id}")" class="@ClasseStatus">
         @if (Grupo.TemMeta)
         {
+            <span class="group-direction">@(Grupo.APagar ? "A pagar" : "A receber")</span>
             @if (Grupo.MetaAtingida)
             {
-                <span>Valor arrecadado</span>
+                <span>@(Grupo.APagar ? "Valor arrecadado" : "Valor recebido")</span>
                 <strong>@Reais.Formatar(Grupo.TotalEnviado)</strong>
             }
             else
             {
-                <span>Falta pagar</span>
-                <strong>@Reais.Formatar(Grupo.FaltaPagar)</strong>
+                <span>@(Grupo.APagar ? "Falta pagar" : "Falta receber")</span>
+                <strong>@Reais.Formatar(Grupo.Pendente)</strong>
                 @if (Grupo.Envios.Count > 0)
                 {
-                    <span>Envios simulados: @Reais.Formatar(Grupo.TotalEnviado)</span>
+                    <span>@(Grupo.APagar ? "Envios simulados" : "Recebimentos simulados"): @Reais.Formatar(Grupo.TotalEnviado)</span>
                 }
             }
-            <span>Meta simulada: @Reais.Formatar(Grupo.Meta)</span>
+            <span>Valor inicial: @Reais.Formatar(Grupo.Meta)</span>
             @if (Grupo.Excedente > 0)
             {
                 <span>Acima da meta: @Reais.Formatar(Grupo.Excedente)</span>
@@ -31,25 +32,19 @@
         }
         else
         {
-            @if (Grupo.Valor > 0)
-            {
-                <span>A receber (exemplo)</span>
-                <strong>@Reais.Formatar(Grupo.Valor)</strong>
-            }
-            else
-            {
-                <span>Grupo local</span>
-            }
-            @if (Grupo.Envios.Count > 0)
-            {
-                <span>Envios simulados: @Reais.Formatar(Grupo.TotalEnviado)</span>
-            }
+            <span>Sem valor</span>
         }
     </span>
     <span class="group-arrow" aria-hidden="true">›</span>
 </button>
 
 @code {
+    private string ClasseStatus => !Grupo.TemMeta
+        ? "group-value"
+        : Grupo.MetaAtingida
+            ? "group-value group-positive"
+            : Grupo.APagar ? "group-value group-negative" : "group-value group-receivable";
+
     [Parameter, EditorRequired]
     public Grupo Grupo { get; set; } = default!;
 
