@@ -6,7 +6,11 @@
 
 ## Como testar
 
-Abra a demo e digite **Viagem** na busca. A lista fica só com esse grupo. Limpe o campo para voltar aos quatro exemplos. Não precisa de login, instalação nem terminal.
+1. Abra a demo e digite **Viagem** na busca para encontrar o grupo de exemplo.
+2. Use **+ Novo grupo** para criar o seu grupo.
+3. Clique no grupo, informe um valor como **25,50** e registre um envio simulado. Confira o valor no grupo.
+
+Não precisa de login, instalação nem terminal. Nenhum dinheiro é enviado.
 
 ## Antes e depois
 
@@ -15,11 +19,12 @@ Abra a demo e digite **Viagem** na busca. A lista fica só com esse grupo. Limpe
 | Painel | Resumo financeiro e cartões de grupos | Hierarquia mais clara e layout adaptado a telas pequenas |
 | Busca | Filtro pelo nome do grupo | Aceita variações de acento e maiúsculas, conta os resultados e avisa quando não encontra nada |
 | Valores | Totais fixos e saldo indicado por cores | Mesmos dados fictícios, com aviso e rótulos **A pagar** e **A receber** |
-| Botão de adicionar | Elemento visual sem ação | Removido para não sugerir um recurso que não existe |
+| Botão de adicionar | Elemento visual sem ação | Cria grupos com nome diretamente no painel |
+| Lançamentos simulados | Não disponíveis | Cada grupo registra valores em reais e exibe o total simulado |
 
 ## Implementação Blazor
 
-- [`Dashboard.razor`](RachaAi/Pages/Dashboard.razor): resumo e filtro de grupos conforme a digitação.
+- [`Dashboard.razor`](RachaAi/Pages/Dashboard.razor): resumo, busca, criação de grupos e registro de valores simulados.
 - [`GrupoCard.razor`](RachaAi/Shared/GrupoCard.razor): o mesmo componente é reaproveitado para exibir cada grupo.
 - [`app.css`](RachaAi/wwwroot/css/app.css): estilos do painel e adaptação ao celular.
 
@@ -37,4 +42,4 @@ Abra no navegador o endereço que aparecer em `Now listening on`.
 
 ---
 
-Esta demo usa apenas dados fictícios. Os totais são ilustrativos e não são calculados a partir dos grupos; não há backend nem pagamentos. A revisão visual e técnica teve auxílio de IA e foi feita em uma cópia separada, sem alterar o repositório original.
+A demo começa com dados fictícios. Os totais do painel são ilustrativos e não são recalculados com os valores lançados. Grupos criados e lançamentos ficam no navegador; não há backend, login nem pagamentos reais. A revisão visual e técnica teve auxílio de IA e foi feita em uma cópia separada, sem alterar o repositório original.

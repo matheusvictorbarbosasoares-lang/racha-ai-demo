@@ -1,18 +1,21 @@
 @page "/"
-
+@using System.Globalization
+@using System.Text.Json
+@using System.Text.RegularExpressions
 @using RachaAi.Models
+@inject IJSRuntime JS
 
 <PageTitle>Racha Aí · Demo</PageTitle>
 
 <section class="demo-intro" aria-labelledby="titulo">
     <p class="demo-eyebrow">Divisão de despesas</p>
     <h1 id="titulo">Dashboard financeiro</h1>
-    <p>Veja o resumo de valores e encontre os grupos de despesas pelo nome.</p>
-    <p class="sample-note"><strong>Dados de demonstração.</strong> Os totais são ilustrativos e não são calculados a partir dos grupos.</p>
+    <p>Explore os grupos de despesas ou crie um grupo para testar um envio.</p>
+    <p class="sample-note"><strong>Dados de demonstração.</strong> Os totais são exemplos. Os envios são simulados e ficam apenas neste navegador.</p>
 </section>
 
 <section aria-labelledby="resumo">
-    <h2 class="visually-hidden" id="resumo">Resumo financeiro</h2>
+    <h2 class="visually-hidden" id="resumo">Resumo financeiro de exemplo</h2>
     <dl class="demo-summary">
         <div class="summary-card summary-positive">
             <dt>Total a receber</dt>
@@ -33,74 +36,261 @@
     <div class="groups-heading">
         <div>
             <h2 id="grupos-ativos">Grupos ativos</h2>
-            <p>Experimente digitar <strong>Viagem</strong> na busca.</p>
+            <p>Experimente buscar <strong>Viagem</strong> ou abra um grupo para simular um envio.</p>
         </div>
-        <p class="results-count" role="status">@filteredGroups.Count @(filteredGroups.Count == 1 ? "grupo" : "grupos")</p>
+        <div class="groups-actions">
+            <p class="results-count" role="status">@Resultados.Count @(Resultados.Count == 1 ? "grupo" : "grupos")</p>
+            <button class="demo-action demo-primary" type="button" @ref="botaoNovo" aria-controls="formulario-grupo"
+                    aria-expanded="@(ModoNovo ? "true" : "false")" disabled="@(!Pronto)" @onclick="AbrirNovo">
+                <span class="plus-icon" aria-hidden="true">+</span> Novo grupo
+            </button>
+        </div>
+    </div>
+
+    <div id="formulario-grupo">
+        @if (ModoNovo)
+        {
+            <section class="demo-form-panel" aria-labelledby="novo-titulo">
+                <h3 id="novo-titulo">Criar grupo</h3>
+                <p>Use um nome fictício. Você pode testar os envios logo depois de criar.</p>
+                <form novalidate @onsubmit="CriarGrupo" @onsubmit:preventDefault>
+                    <label for="nome-novo">Nome do grupo</label>
+                    <input id="nome-novo" @ref="campoForm" type="text" maxlength="48" autocomplete="off"
+                           aria-invalid="@(Erro is not null ? "true" : "false")" aria-describedby="@(Erro is null ? null : "erro-form")"
+                           @bind="NomeNovo" @bind:event="oninput" />
+                    @if (Erro is not null)
+                    {
+                        <p id="erro-form" class="form-error" role="alert">@Erro</p>
+                    }
+                    <div class="form-actions">
+                        <button type="submit" class="demo-action demo-primary">Criar grupo</button>
+                        <button type="button" class="demo-action demo-secondary" @onclick="Fechar">Cancelar</button>
+                    </div>
+                </form>
+            </section>
+        }
+        else if (Selecionado is not null)
+        {
+            <section class="demo-form-panel" aria-labelledby="envio-titulo">
+                <h3 id="envio-titulo">Envio para @Selecionado.Nome</h3>
+                <p id="ajuda-valor">Simulação: nenhum dinheiro é movimentado. Exemplo de valor: 25,50.</p>
+                <form novalidate @onsubmit="SimularEnvio" @onsubmit:preventDefault>
+                    <label for="valor-envio">Valor em reais</label>
+                    <input id="valor-envio" @ref="campoForm" type="text" inputmode="decimal" maxlength="14" autocomplete="off"
+                           aria-invalid="@(Erro is not null ? "true" : "false")"
+                           aria-describedby="@(Erro is null ? "ajuda-valor" : "ajuda-valor erro-form")"
+                           @bind="ValorEnvio" @bind:event="oninput" />
+                    @if (Erro is not null)
+                    {
+                        <p id="erro-form" class="form-error" role="alert">@Erro</p>
+                    }
+                    <div class="form-actions">
+                        <button type="submit" class="demo-action demo-primary">Simular envio</button>
+                        <button type="button" class="demo-action demo-secondary" @onclick="Fechar">Fechar</button>
+                    </div>
+                </form>
+                <div class="transaction-history">
+                    <h4>Envios simulados</h4>
+                    <p>Total no grupo: <strong>@Selecionado.TotalEnviado.ToString("C", Cultura)</strong></p>
+                    @if (Selecionado.Envios.Count > 0)
+                    {
+                        <h5>Últimos envios</h5>
+                        <ul>
+                            @foreach (var envio in Selecionado.Envios.OrderByDescending(x => x.RealizadoEm).Take(5))
+                            {
+                                <li>@envio.Valor.ToString("C", Cultura) <span>· @envio.RealizadoEm.ToLocalTime().ToString("dd/MM, HH:mm", Cultura)</span></li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div aria-live="polite" class="demo-notice">
+        @if (Aviso is not null)
+        {
+            <p>@Aviso</p>
+        }
+        @if (ArmazenamentoIndisponivel)
+        {
+            <p>Não foi possível salvar neste navegador. As simulações podem se perder ao fechar ou recarregar a página.</p>
+        }
     </div>
 
     <div class="search-bar">
         <label for="buscar-grupo">Buscar por nome</label>
         <div class="search-controls">
             <input id="buscar-grupo" type="search" placeholder="Ex.: Viagem" autocomplete="off"
-                   @bind="busca" @bind:event="oninput" />
+                   @bind="Busca" @bind:event="oninput" />
         </div>
     </div>
 
-    @if (filteredGroups.Count == 0)
+    @if (Resultados.Count == 0)
     {
         <p class="empty-state">Nenhum grupo encontrado. Tente outro nome ou limpe a busca.</p>
     }
     else
     {
         <ul class="demo-groups" role="list">
-            @foreach (var grupo in filteredGroups)
+            @foreach (var grupo in Resultados)
             {
-                <li @key="grupo"><GrupoCard Grupo="grupo" /></li>
+                <li @key="grupo.Id">
+                    <GrupoCard Grupo="grupo" Selecionado="@(Selecionado?.Id == grupo.Id)" Abrir="@(() => AbrirEnvio(grupo))" />
+                </li>
             }
         </ul>
     }
 </section>
 
 @code {
-    private string busca = "";
-
-    private List<Grupo> filteredGroups => grupos
-        .Where(g => System.Globalization.CultureInfo.GetCultureInfo("pt-BR").CompareInfo.IndexOf(
-            g.Nome,
-            busca.Trim(),
-            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0)
+    private const string ChaveLocal = "racha-ai-demo:v2:grupos";
+    private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("pt-BR");
+    private List<Grupo> Grupos = [
+        new() { Nome = "República", Categoria = "Casa", Valor = -120 },
+        new() { Nome = "Churrasco de Domingo", Categoria = "Lazer", Valor = 80 },
+        new() { Nome = "Viagem", Categoria = "Turismo", Valor = -300 },
+        new() { Nome = "Faculdade", Categoria = "Estudos", Valor = 200 }
+    ];
+    private string Busca = "";
+    private string NomeNovo = "";
+    private string ValorEnvio = "";
+    private string? Erro;
+    private string? Aviso;
+    private bool ModoNovo;
+    private bool Pronto;
+    private bool ArmazenamentoIndisponivel;
+    private bool FocarCampo;
+    private bool FocarNovo;
+    private ElementReference campoForm;
+    private ElementReference botaoNovo;
+    private Grupo? Selecionado;
+    private List<Grupo> Resultados => Grupos
+        .Where(g => Cultura.CompareInfo.IndexOf(g.Nome, Busca.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
         .ToList();
 
-    private readonly List<Grupo> grupos = new()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        new Grupo
+        if (firstRender)
         {
-            Nome = "República",
-            Categoria = "Casa",
-            Valor = -120
-        },
-
-        new Grupo
-        {
-            Nome = "Churrasco de Domingo",
-            Categoria = "Lazer",
-            Valor = 80
-        },
-
-        new Grupo
-        {
-            Nome = "Viagem",
-            Categoria = "Turismo",
-            Valor = -300
-        },
-
-        new Grupo
-        {
-            Nome = "Faculdade",
-            Categoria = "Estudos",
-            Valor = 200
+            try
+            {
+                var gravado = await JS.InvokeAsync<string?>("localStorage.getItem", ChaveLocal);
+                if (gravado is not null)
+                {
+                    var gruposGravados = JsonSerializer.Deserialize<List<Grupo>>(gravado);
+                    if (gruposGravados is { Count: > 0 })
+                        Grupos = gruposGravados;
+                }
+            }
+            catch (Exception ex) when (ex is JSException or JsonException)
+            {
+                ArmazenamentoIndisponivel = true;
+            }
+            Pronto = true;
+            StateHasChanged();
         }
-    };
+        if (FocarCampo)
+        {
+            FocarCampo = false;
+            await campoForm.FocusAsync();
+        }
+        if (FocarNovo)
+        {
+            FocarNovo = false;
+            await botaoNovo.FocusAsync();
+        }
+    }
 
+    private async Task Salvar()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", ChaveLocal, JsonSerializer.Serialize(Grupos));
+            ArmazenamentoIndisponivel = false;
+        }
+        catch (JSException)
+        {
+            ArmazenamentoIndisponivel = true;
+        }
+    }
 
+    private void AbrirNovo()
+    {
+        ModoNovo = true;
+        Selecionado = null;
+        NomeNovo = "";
+        Erro = Aviso = null;
+        FocarCampo = true;
+    }
+
+    private void AbrirEnvio(Grupo grupo)
+    {
+        ModoNovo = false;
+        Selecionado = grupo;
+        ValorEnvio = "";
+        Erro = Aviso = null;
+        FocarCampo = true;
+    }
+
+    private void Fechar()
+    {
+        ModoNovo = false;
+        Selecionado = null;
+        Erro = null;
+        FocarNovo = true;
+    }
+
+    private async Task CriarGrupo()
+    {
+        var nome = NomeNovo.Trim();
+        if (nome.Length is < 2 or > 48)
+        {
+            Erro = "Use um nome de 2 a 48 caracteres.";
+            FocarCampo = true;
+            return;
+        }
+        if (Grupos.Any(g => Cultura.CompareInfo.Compare(g.Nome, nome, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0))
+        {
+            Erro = "Já existe um grupo com esse nome.";
+            FocarCampo = true;
+            return;
+        }
+
+        var grupo = new Grupo { Nome = nome, Categoria = "Personalizado" };
+        Grupos.Insert(0, grupo);
+        Busca = "";
+        AbrirEnvio(grupo);
+        Aviso = $"Grupo {nome} criado.";
+        await Salvar();
+    }
+
+    private async Task SimularEnvio()
+    {
+        if (Selecionado is null) return;
+        var texto = ValorEnvio.Trim();
+        if (!TentarLerValor(texto, out var valor) || valor <= 0 || valor > 1_000_000m)
+        {
+            Aviso = null;
+            Erro = "Digite um valor entre R$ 0,01 e R$ 1.000.000,00, como 25,50.";
+            FocarCampo = true;
+            return;
+        }
+        Selecionado.Envios.Add(new(valor, DateTimeOffset.Now));
+        Erro = null;
+        Aviso = $"Envio simulado de {valor.ToString("C", Cultura)} para {Selecionado.Nome} registrado.";
+        ValorEnvio = "";
+        await Salvar();
+        FocarCampo = true;
+    }
+
+    private static bool TentarLerValor(string texto, out decimal valor)
+    {
+        valor = 0;
+        if (Regex.IsMatch(texto, @"^(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)(?:,[0-9]{1,2})?$"))
+            return decimal.TryParse(texto, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint, Cultura, out valor);
+
+        return Regex.IsMatch(texto, @"^[0-9]+\.[0-9]{1,2}$")
+            && decimal.TryParse(texto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out valor);
+    }
 }
