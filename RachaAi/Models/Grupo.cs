@@ -13,6 +13,21 @@ public class Grupo
 
     [JsonIgnore]
     public decimal TotalEnviado => Envios.Sum(envio => envio.Valor);
+
+    [JsonIgnore]
+    public bool TemMeta => Valor < 0;
+
+    [JsonIgnore]
+    public decimal Meta => TemMeta ? Math.Abs(Valor) : 0m;
+
+    [JsonIgnore]
+    public decimal FaltaPagar => TemMeta ? Math.Max(Meta - TotalEnviado, 0m) : 0m;
+
+    [JsonIgnore]
+    public bool MetaAtingida => TemMeta && FaltaPagar == 0m;
+
+    [JsonIgnore]
+    public decimal Excedente => TemMeta ? Math.Max(TotalEnviado - Meta, 0m) : 0m;
 }
 
 public record EnvioSimulado(decimal Valor, DateTimeOffset RealizadoEm);

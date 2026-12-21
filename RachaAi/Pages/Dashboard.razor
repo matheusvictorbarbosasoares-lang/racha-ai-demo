@@ -93,6 +93,18 @@
                 <div class="transaction-history">
                     <h4>Envios simulados</h4>
                     <p>Total no grupo: <strong>@Reais.Formatar(Selecionado.TotalEnviado)</strong></p>
+                    @if (Selecionado.TemMeta)
+                    {
+                        <p>Meta simulada: <strong>@Reais.Formatar(Selecionado.Meta)</strong></p>
+                        @if (Selecionado.MetaAtingida)
+                        {
+                            <p><strong>Valor arrecadado.</strong> @(Selecionado.Excedente > 0 ? $"Acima da meta: {Reais.Formatar(Selecionado.Excedente)}." : "Meta atingida.")</p>
+                        }
+                        else
+                        {
+                            <p>Falta pagar: <strong>@Reais.Formatar(Selecionado.FaltaPagar)</strong></p>
+                        }
+                    }
                     @if (Selecionado.Envios.Count > 0)
                     {
                         <h5>Últimos envios</h5>
@@ -290,6 +302,8 @@
         Selecionado.Envios.Add(new(valor, DateTimeOffset.Now));
         Erro = null;
         Aviso = $"Envio simulado de {Reais.Formatar(valor)} para {Selecionado.Nome} registrado.";
+        if (Selecionado.MetaAtingida)
+            Aviso += " A meta do grupo foi atingida.";
         ValorEnvio = "";
         await Salvar();
         FocarCampo = true;

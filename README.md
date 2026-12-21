@@ -8,7 +8,7 @@
 
 1. Abra a demo e digite **Viagem** na busca para encontrar o grupo de exemplo.
 2. Use **+ Novo grupo** para criar o seu grupo.
-3. Clique no grupo, informe um valor como **25,50** e registre um envio simulado. Confira o valor no grupo.
+3. Abra **Viagem** e simule **R$ 325,00**. A meta é de R$ 300,00: o cartão passa de vermelho para verde e indica que o valor foi arrecadado. Abaixo da meta, o cartão mostra quanto ainda falta.
 
 Não precisa de login, instalação nem terminal. Nenhum dinheiro é enviado.
 
@@ -21,6 +21,7 @@ Não precisa de login, instalação nem terminal. Nenhum dinheiro é enviado.
 | Valores | Totais fixos e saldo indicado por cores | Mesmos dados fictícios, com aviso e rótulos **A pagar** e **A receber** |
 | Botão de adicionar | Elemento visual sem ação | Cria grupos com nome diretamente no painel |
 | Lançamentos simulados | Não disponíveis | Cada grupo registra valores em reais e exibe o total simulado |
+| Meta de arrecadação | Saldo a pagar estático | O cartão mostra quanto falta e fica verde ao atingir a meta |
 
 ## Implementação Blazor
 

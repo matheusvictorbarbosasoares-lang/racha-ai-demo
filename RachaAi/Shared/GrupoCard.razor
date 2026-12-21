@@ -1,24 +1,49 @@
 @using RachaAi.Models
 
-<button type="button" id="@($"grupo-{Grupo.Id}")" class="group-card" aria-label="@($"Abrir grupo {Grupo.Nome}")"
+<button type="button" id="@($"grupo-{Grupo.Id}")" class="group-card" aria-label="@($"Abrir grupo {Grupo.Nome}")" aria-describedby="@($"situacao-{Grupo.Id}")"
         aria-controls="formulario-grupo" aria-expanded="@(Selecionado ? "true" : "false")" @onclick="Abrir">
     <span class="group-info">
         <strong class="group-name">@Grupo.Nome</strong>
         <span class="group-category">@Grupo.Categoria</span>
     </span>
-    <span class="@(Grupo.Valor < 0 ? "group-value group-negative" : "group-value group-positive")">
-        @if (Grupo.Valor != 0)
+    <span id="@($"situacao-{Grupo.Id}")" class="@(Grupo.TemMeta && !Grupo.MetaAtingida ? "group-value group-negative" : "group-value group-positive")">
+        @if (Grupo.TemMeta)
         {
-            <span>@(Grupo.Valor < 0 ? "A pagar (exemplo)" : "A receber (exemplo)")</span>
-            <strong>@Reais.Formatar(Math.Abs(Grupo.Valor))</strong>
+            @if (Grupo.MetaAtingida)
+            {
+                <span>Valor arrecadado</span>
+                <strong>@Reais.Formatar(Grupo.TotalEnviado)</strong>
+            }
+            else
+            {
+                <span>Falta pagar</span>
+                <strong>@Reais.Formatar(Grupo.FaltaPagar)</strong>
+                @if (Grupo.Envios.Count > 0)
+                {
+                    <span>Envios simulados: @Reais.Formatar(Grupo.TotalEnviado)</span>
+                }
+            }
+            <span>Meta simulada: @Reais.Formatar(Grupo.Meta)</span>
+            @if (Grupo.Excedente > 0)
+            {
+                <span>Acima da meta: @Reais.Formatar(Grupo.Excedente)</span>
+            }
         }
         else
         {
-            <span>Grupo local</span>
-        }
-        @if (Grupo.Envios.Count > 0)
-        {
-            <span>Envios simulados: @Reais.Formatar(Grupo.TotalEnviado)</span>
+            @if (Grupo.Valor > 0)
+            {
+                <span>A receber (exemplo)</span>
+                <strong>@Reais.Formatar(Grupo.Valor)</strong>
+            }
+            else
+            {
+                <span>Grupo local</span>
+            }
+            @if (Grupo.Envios.Count > 0)
+            {
+                <span>Envios simulados: @Reais.Formatar(Grupo.TotalEnviado)</span>
+            }
         }
     </span>
     <span class="group-arrow" aria-hidden="true">›</span>
