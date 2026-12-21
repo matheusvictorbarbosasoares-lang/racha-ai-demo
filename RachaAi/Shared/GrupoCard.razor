@@ -1,5 +1,4 @@
 @using RachaAi.Models
-@using System.Globalization
 
 <button type="button" id="@($"grupo-{Grupo.Id}")" class="group-card" aria-label="@($"Abrir grupo {Grupo.Nome}")"
         aria-controls="formulario-grupo" aria-expanded="@(Selecionado ? "true" : "false")" @onclick="Abrir">
@@ -11,7 +10,7 @@
         @if (Grupo.Valor != 0)
         {
             <span>@(Grupo.Valor < 0 ? "A pagar (exemplo)" : "A receber (exemplo)")</span>
-            <strong>@Math.Abs(Grupo.Valor).ToString("C", Cultura)</strong>
+            <strong>@Reais.Formatar(Math.Abs(Grupo.Valor))</strong>
         }
         else
         {
@@ -19,15 +18,13 @@
         }
         @if (Grupo.Envios.Count > 0)
         {
-            <span>Envios simulados: @Grupo.TotalEnviado.ToString("C", Cultura)</span>
+            <span>Envios simulados: @Reais.Formatar(Grupo.TotalEnviado)</span>
         }
     </span>
     <span class="group-arrow" aria-hidden="true">›</span>
 </button>
 
 @code {
-    private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("pt-BR");
-
     [Parameter, EditorRequired]
     public Grupo Grupo { get; set; } = default!;
 
