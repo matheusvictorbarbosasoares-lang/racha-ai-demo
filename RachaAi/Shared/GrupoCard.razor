@@ -1,0 +1,20 @@
+@using RachaAi.Models
+@using System.Globalization
+
+<article class="group-card">
+    <div>
+        <h3>@Grupo.Nome</h3>
+        <span class="group-category">@Grupo.Categoria</span>
+    </div>
+    <div class="@(Grupo.Valor < 0 ? "group-value group-negative" : "group-value group-positive")">
+        <span>@(Grupo.Valor < 0 ? "A pagar" : "A receber")</span>
+        <strong>@Math.Abs(Grupo.Valor).ToString("C", Cultura)</strong>
+    </div>
+</article>
+
+@code {
+    private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("pt-BR");
+
+    [Parameter, EditorRequired]
+    public Grupo Grupo { get; set; } = default!;
+}

@@ -1,0 +1,106 @@
+@page "/"
+
+@using RachaAi.Models
+
+<PageTitle>Racha Aí · Demo</PageTitle>
+
+<section class="demo-intro" aria-labelledby="titulo">
+    <p class="demo-eyebrow">Divisão de despesas</p>
+    <h1 id="titulo">Dashboard financeiro</h1>
+    <p>Veja o resumo de valores e encontre os grupos de despesas pelo nome.</p>
+    <p class="sample-note"><strong>Dados de demonstração.</strong> Os totais são ilustrativos e não são calculados a partir dos grupos.</p>
+</section>
+
+<section aria-labelledby="resumo">
+    <h2 class="visually-hidden" id="resumo">Resumo financeiro</h2>
+    <dl class="demo-summary">
+        <div class="summary-card summary-positive">
+            <dt>Total a receber</dt>
+            <dd>R$ 500,00</dd>
+        </div>
+        <div class="summary-card summary-negative">
+            <dt>Total a pagar</dt>
+            <dd>R$ 250,00</dd>
+        </div>
+        <div class="summary-card summary-net">
+            <dt>Saldo geral</dt>
+            <dd>R$ 250,00</dd>
+        </div>
+    </dl>
+</section>
+
+<section class="groups-panel" aria-labelledby="grupos-ativos">
+    <div class="groups-heading">
+        <div>
+            <h2 id="grupos-ativos">Grupos ativos</h2>
+            <p>Experimente digitar <strong>Viagem</strong> na busca.</p>
+        </div>
+        <p class="results-count" role="status">@filteredGroups.Count @(filteredGroups.Count == 1 ? "grupo" : "grupos")</p>
+    </div>
+
+    <div class="search-bar">
+        <label for="buscar-grupo">Buscar por nome</label>
+        <div class="search-controls">
+            <input id="buscar-grupo" type="search" placeholder="Ex.: Viagem" autocomplete="off"
+                   @bind="busca" @bind:event="oninput" />
+        </div>
+    </div>
+
+    @if (filteredGroups.Count == 0)
+    {
+        <p class="empty-state">Nenhum grupo encontrado. Tente outro nome ou limpe a busca.</p>
+    }
+    else
+    {
+        <ul class="demo-groups" role="list">
+            @foreach (var grupo in filteredGroups)
+            {
+                <li @key="grupo"><GrupoCard Grupo="grupo" /></li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    private string busca = "";
+
+    private List<Grupo> filteredGroups => grupos
+        .Where(g => System.Globalization.CultureInfo.GetCultureInfo("pt-BR").CompareInfo.IndexOf(
+            g.Nome,
+            busca.Trim(),
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0)
+        .ToList();
+
+    private readonly List<Grupo> grupos = new()
+    {
+        new Grupo
+        {
+            Nome = "República",
+            Categoria = "Casa",
+            Valor = -120
+        },
+
+        new Grupo
+        {
+            Nome = "Churrasco de Domingo",
+            Categoria = "Lazer",
+            Valor = 80
+        },
+
+        new Grupo
+        {
+            Nome = "Viagem",
+            Categoria = "Turismo",
+            Valor = -300
+        },
+
+        new Grupo
+        {
+            Nome = "Faculdade",
+            Categoria = "Estudos",
+            Valor = 200
+        }
+    };
+
+
+}
