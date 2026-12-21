@@ -141,6 +141,23 @@
                         }
                     </div>
                 }
+                <div class="group-removal">
+                    @if (ConfirmandoRemocao)
+                    {
+                        <section class="remove-confirm" aria-labelledby="remover-titulo" aria-describedby="remover-aviso">
+                            <h4 id="remover-titulo">Remover @Selecionado.Nome?</h4>
+                            <p id="remover-aviso">O grupo e todo o seu histórico serão apagados neste navegador. Essa ação não pode ser desfeita.</p>
+                            <div class="form-actions">
+                                <button type="button" class="demo-action demo-secondary" @ref="botaoCancelarRemocao" @onclick="CancelarRemocao">Cancelar remoção</button>
+                                <button type="button" class="demo-action demo-danger" @onclick="ConfirmarRemocao">Sim, remover grupo</button>
+                            </div>
+                        </section>
+                    }
+                    else
+                    {
+                        <button type="button" class="demo-action demo-danger-subtle" @ref="botaoRemover" @onclick="PedirRemocao">Remover grupo</button>
+                    }
+                </div>
             </section>
         }
     </div>
@@ -164,7 +181,11 @@
         </div>
     </div>
 
-    @if (Resultados.Count == 0)
+    @if (Grupos.Count == 0)
+    {
+        <p class="empty-state">Você não tem grupos. Use “Novo grupo” para criar um.</p>
+    }
+    else if (Resultados.Count == 0)
     {
         <p class="empty-state">Nenhum grupo encontrado. Tente outro nome ou limpe a busca.</p>
     }
@@ -206,6 +227,11 @@
     private bool FocarInicial;
     private bool FocarDetalhe;
     private bool FocarNovo;
+    private bool ConfirmandoRemocao;
+    private bool FocarCancelarRemocao;
+    private bool FocarBotaoRemover;
+    private ElementReference botaoCancelarRemocao;
+    private ElementReference botaoRemover;
     private ElementReference campoForm;
     private ElementReference campoInicial;
     private ElementReference tituloDetalhe;
@@ -240,7 +266,7 @@
                 if (gravado is not null)
                 {
                     var gruposGravados = JsonSerializer.Deserialize<List<Grupo>>(gravado);
-                    if (gruposGravados is { Count: > 0 })
+                    if (gruposGravados is not null)
                         Grupos = gruposGravados;
                 }
             }
@@ -271,6 +297,16 @@
             FocarNovo = false;
             await botaoNovo.FocusAsync();
         }
+        if (FocarCancelarRemocao)
+        {
+            FocarCancelarRemocao = false;
+            await botaoCancelarRemocao.FocusAsync();
+        }
+        if (FocarBotaoRemover)
+        {
+            FocarBotaoRemover = false;
+            await botaoRemover.FocusAsync();
+        }
     }
 
     private async Task Salvar()
@@ -288,6 +324,7 @@
 
     private void AbrirNovo()
     {
+        ConfirmandoRemocao = false;
         ModoNovo = true;
         Selecionado = null;
         NomeNovo = ValorInicial = "";
@@ -306,6 +343,7 @@
 
     private void AbrirEnvio(Grupo grupo)
     {
+        ConfirmandoRemocao = false;
         ModoNovo = false;
         Selecionado = grupo;
         ValorEnvio = "";
@@ -316,10 +354,36 @@
 
     private void Fechar()
     {
+        ConfirmandoRemocao = false;
         ModoNovo = false;
         Selecionado = null;
         Erro = null;
         FocarNovo = true;
+    }
+
+    private void PedirRemocao()
+    {
+        if (Selecionado is null) return;
+        ConfirmandoRemocao = true;
+        FocarCancelarRemocao = true;
+    }
+
+    private void CancelarRemocao()
+    {
+        ConfirmandoRemocao = false;
+        FocarBotaoRemover = true;
+    }
+
+    private async Task ConfirmarRemocao()
+    {
+        if (!ConfirmandoRemocao || Selecionado is not { } grupo) return;
+
+        Fechar();
+        if (!Grupos.Remove(grupo)) return;
+        if (Grupos.Count == 0)
+            Busca = "";
+        Aviso = $"Grupo {grupo.Nome} removido.";
+        await Salvar();
     }
 
     private async Task CriarGrupo()

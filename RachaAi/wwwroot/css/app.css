@@ -100,3 +100,12 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
 .group-direction { font-weight: 750; }
 .group-receivable strong { color: #2a5594; }
 @media (max-width: 28rem) { .summary-card dd { text-align: end; } }
+
+/* Remoção manual e confirmada de um grupo */
+.group-removal { margin-top: .8rem; border-top: 1px solid #b5d9d0; padding-top: .7rem; }
+.remove-confirm { padding: .7rem; border: 1px solid #dfafb8; border-radius: .6rem; background: #fff5f6; }
+.remove-confirm h4 { color: var(--debt); font-weight: 750; font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.demo-danger { color: white; background: var(--debt); }
+.demo-danger:hover { background: #852936; }
+.demo-danger-subtle { color: var(--debt); background: white; border-color: #c9828d; }
+.demo-danger-subtle:hover { background: #fff1f3; }

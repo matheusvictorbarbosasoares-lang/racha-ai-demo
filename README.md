@@ -10,6 +10,8 @@
 2. Em **+ Novo grupo**, escolha **A pagar**, **A receber** ou **Sem valor**. Nos dois primeiros, informe o valor inicial. Um grupo casual como Futebol não entra nos totais.
 3. Abra **Viagem** e simule **R$ 325,00**. A meta é de R$ 300,00: o cartão passa de vermelho para verde e indica que o valor foi arrecadado. Abaixo da meta, o cartão mostra quanto ainda falta. Repare que o **Total a pagar** cai R$ 300,00; o excedente não abate outras contas.
 
+4. Para limpar a lista, abra um grupo e escolha **Remover grupo**. A confirmação informa que o histórico desse grupo será apagado deste navegador. Atingir a meta não remove o grupo automaticamente.
+
 Não precisa de login, instalação nem terminal. Nenhum dinheiro é enviado.
 
 ## Antes e depois
@@ -22,6 +24,7 @@ Não precisa de login, instalação nem terminal. Nenhum dinheiro é enviado.
 | Botão de adicionar | Elemento visual sem ação | Cria grupos a pagar, a receber ou sem valor |
 | Lançamentos simulados | Não disponíveis | Cada grupo registra valores em reais e exibe o total simulado |
 | Liquidação | Saldo do grupo estático | O cartão mostra quanto falta pagar ou receber. Ao atingir o valor, fica verde |
+| Remoção de grupos | Não disponível | Remoção manual com confirmação, inclusive para grupos que bateram a meta |
 
 ## Implementação Blazor
 
